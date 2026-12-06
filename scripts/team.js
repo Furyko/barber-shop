@@ -1,37 +1,52 @@
-const buttonPrev = document.getElementById("button-prev")
-const buttonNext = document.getElementById("button-next")
+const buttonPrev = document.getElementById("button-prev");
+const buttonNext = document.getElementById("button-next");
 
-let prevAction = (leftPosition, carouselWidth, track) => {
-    if (leftPosition > 0) {
-        track.style.left = `${-1 * (leftPosition - carouselWidth)}px`;
-    }
-}
+const track = document.getElementById("track");
 
-let nextAction = (leftPosition, trackWidth, listWidth, carouselWidth, track) => {
-    if (leftPosition < (trackWidth - listWidth)) {
-        track.style.left = `${-1 * (leftPosition + carouselWidth)}px`;
-    }
-}
+let currentIndex = 0;
 
-buttonPrev.addEventListener("click", (event) => {
-    processingButton(event)
-})
+// Obtener todos los barberos
+const slides = Array.from(track.children);
 
-buttonNext.addEventListener("click", (event) => {
-    processingButton(event)
-})
+// Cantidad de elementos visibles según el tamaño de pantalla
+const getVisibleSlides = () => {
+    if (window.innerWidth <= 600) return 1;
+    if (window.innerWidth <= 900) return 2;
+    return 3;
+};
 
-const processingButton = (event) => {
-    const btn = event.currentTarget;
-    const carouselList = event.currentTarget.parentNode;
-    const track = event.currentTarget.parentNode.querySelector("#track");
-    const carousel = track.querySelectorAll(".barbers-carousel");
-    
-    const carouselWidth = carousel[0].offsetWidth;
+// Actualizar posición del carrusel
+const updateCarousel = () => {
+    const visibleSlides = getVisibleSlides();
+    const maxIndex = Math.max(0, slides.length - visibleSlides);
 
-    const trackWidth = track.offsetWidth;
-    const listWidth = carouselList.offsetWidth;
+    // Evitar que el índice salga de los límites
+    currentIndex = Math.max(0, Math.min(currentIndex, maxIndex));
 
-    track.style.left == "" ? leftPosition = track.style.left = 0 : leftPosition = parseFloat(track.style.left.slice(0,-2) * -1);
-    btn.dataset.button == "button-prev" ? prevAction(leftPosition, carouselWidth, track) : nextAction(leftPosition, trackWidth, listWidth, carouselWidth, track);
-}
+    // Calcular la posición exacta del slide
+    const slidePosition = slides[currentIndex].offsetLeft;
+
+    track.style.transform = `translateX(-${slidePosition}px)`;
+
+    // Deshabilitar botones cuando corresponda
+    buttonPrev.disabled = currentIndex === 0;
+    buttonNext.disabled = currentIndex >= maxIndex;
+};
+
+// Botón siguiente
+buttonNext.addEventListener("click", () => {
+    currentIndex++;
+    updateCarousel();
+});
+
+// Botón anterior
+buttonPrev.addEventListener("click", () => {
+    currentIndex--;
+    updateCarousel();
+});
+
+// Actualizar al cambiar el tamaño de pantalla
+window.addEventListener("resize", updateCarousel);
+
+// Posición inicial
+updateCarousel();
